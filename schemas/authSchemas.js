@@ -8,24 +8,13 @@ const unbAlunoEmailRegex = /^[a-z0-9._%+-]+@aluno\.unb\.br$/;
 const unbAlunoEmailMessage = 'Email must be from @aluno.unb.br domain';
 const verificationCodeRegex = /^\d{6}$/;
 
-// ===== PRODUCTION: institutional email (@aluno.unb.br) =====
-// const unbAlunoEmailSchema = () => z.string({
-//     required_error: 'Email is required'
-// })
-//     .trim()
-//     .toLowerCase()
-//     .email('Invalid email format')
-//     .regex(unbAlunoEmailRegex, unbAlunoEmailMessage);
-// ===== END PRODUCTION =====
-
-// ===== DEMO PRESENTATION START — delete this block and uncomment PRODUCTION above =====
 const unbAlunoEmailSchema = () => z.string({
     required_error: 'Email is required'
 })
     .trim()
     .toLowerCase()
-    .email('Invalid email format');
-// ===== DEMO PRESENTATION END =====
+    .email('Invalid email format')
+    .regex(unbAlunoEmailRegex, unbAlunoEmailMessage);
 
 /**
  * Add business rule check for password if password change is required
