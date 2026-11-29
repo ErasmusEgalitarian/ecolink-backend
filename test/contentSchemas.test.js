@@ -69,4 +69,48 @@ describe('Content Schema Validation', () => {
         expect(mockNext).not.toHaveBeenCalled();
         expect(res.status).toHaveBeenCalledWith(400);
     });
+
+    it('accepts a YouTube video URL typed without https:// and normalizes it', () => {
+        const req = mockRequest({
+            slug: 'video-sem-https',
+            category: 'getting_started',
+            translations: { pt: { title: 'Vídeo' } },
+            blocks: [
+                {
+                    type: 'video',
+                    video: {
+                        provider: 'youtube',
+                        url: 'www.youtube.com/watch?v=dQw4w9WgXcQ',
+                    },
+                },
+            ],
+        });
+        const res = mockResponse();
+
+        validate(createContentSchema)(req, res, mockNext);
+
+        expect(mockNext).toHaveBeenCalledTimes(1);
+        expect(res.status).not.toHaveBeenCalled();
+        expect(req.body.blocks[0].video.url).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    });
+
+    it('keeps URLs that already include a protocol untouched', () => {
+        const req = mockRequest({
+            slug: 'video-com-https',
+            category: 'getting_started',
+            translations: { pt: { title: 'Vídeo' } },
+            blocks: [
+                {
+                    type: 'video',
+                    video: { provider: 'youtube', url: 'https://youtu.be/dQw4w9WgXcQ' },
+                },
+            ],
+        });
+        const res = mockResponse();
+
+        validate(createContentSchema)(req, res, mockNext);
+
+        expect(mockNext).toHaveBeenCalledTimes(1);
+        expect(req.body.blocks[0].video.url).toBe('https://youtu.be/dQw4w9WgXcQ');
+    });
 });

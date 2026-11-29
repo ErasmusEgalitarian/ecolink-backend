@@ -17,9 +17,33 @@ const localizedListItemSchema = z.object({
     en: z.string().trim().optional(),
 });
 
+/**
+ * Aceita URLs digitadas sem protocolo (ex.: "youtube.com/watch?v=..." ou
+ * "www.youtu.be/...") adicionando "https://" antes da validação.
+ */
+const normalizeVideoUrl = (value) => {
+    if (typeof value !== 'string') {
+        return value;
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed) {
+        return undefined;
+    }
+
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) {
+        return trimmed;
+    }
+
+    return `https://${trimmed.replace(/^\/+/, '')}`;
+};
+
 const videoSchema = z.object({
     provider: z.enum(['youtube', 'vimeo', 'upload']),
-    url: z.string().url().optional(),
+    url: z.preprocess(
+        normalizeVideoUrl,
+        z.string().url('Invalid video URL').optional(),
+    ),
     mediaId: objectIdSchema.optional(),
 }).superRefine((value, ctx) => {
     if (!value.url && !value.mediaId) {
@@ -113,6 +137,7 @@ const publishContentSchema = z.object({
 });
 
 module.exports = {
+    normalizeVideoUrl,
     createContentSchema,
     updateContentSchema,
     publishContentSchema,
