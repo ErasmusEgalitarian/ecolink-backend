@@ -746,15 +746,15 @@ describe('Auth Schema Validation', () => {
                 errors: expect.arrayContaining([
                     expect.objectContaining({
                         field: 'phone',
-                        message: 'Phone must have 10 or 11 digits'
+                        message: 'Phone must be a mobile number with 11 digits (DDD + 9 + 8 digits)'
                     })
                 ])
             });
             expect(mockNext).not.toHaveBeenCalled();
         });
 
-        it('should accept phone with exactly 10 digits', () => {
-            const validUser = {
+        it('should reject phone with 10 digits (missing mobile 9th digit)', () => {
+            const invalidUser = {
                 username: 'john_doe',
                 email: 'john@aluno.unb.br',
                 password: 'SecurePass@123',
@@ -764,14 +764,35 @@ describe('Auth Schema Validation', () => {
                 phone: '1198765432'
             };
 
-            const req = mockRequest(validUser);
+            const req = mockRequest(invalidUser);
             const res = mockResponse();
             const middleware = validate(registerSchema);
 
             middleware(req, res, mockNext);
 
-            expect(mockNext).toHaveBeenCalledTimes(1);
-            expect(res.status).not.toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(mockNext).not.toHaveBeenCalled();
+        });
+
+        it('should reject 11-digit phone without 9 after the DDD', () => {
+            const invalidUser = {
+                username: 'john_doe',
+                email: 'john@aluno.unb.br',
+                password: 'SecurePass@123',
+                address: 'Rua Test, 123',
+                roleId: '507f1f77bcf86cd799439011',
+                cpf: '52998224725',
+                phone: '11887654321'
+            };
+
+            const req = mockRequest(invalidUser);
+            const res = mockResponse();
+            const middleware = validate(registerSchema);
+
+            middleware(req, res, mockNext);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(mockNext).not.toHaveBeenCalled();
         });
 
         it('should accept phone with exactly 11 digits', () => {

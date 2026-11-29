@@ -2,30 +2,21 @@ const { z } = require('zod');
 const { isValidCPF } = require('../utils/cpfValidator');
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#._-]).+$/;
-const phoneRegex = /^\d{10}$|^\d{11}$/;
+// Celular brasileiro: DDD (2 dígitos) + 9 + 8 dígitos
+const mobilePhoneRegex = /^\d{2}9\d{8}$/;
+const mobilePhoneMessage = 'Phone must be a mobile number with 11 digits (DDD + 9 + 8 digits)';
 const cpfRegex = /^\d{11}$/;
 const unbAlunoEmailRegex = /^[a-z0-9._%+-]+@aluno\.unb\.br$/;
 const unbAlunoEmailMessage = 'Email must be from @aluno.unb.br domain';
 const verificationCodeRegex = /^\d{6}$/;
 
-// ===== PRODUCTION: institutional email (@aluno.unb.br) =====
-// const unbAlunoEmailSchema = () => z.string({
-//     required_error: 'Email is required'
-// })
-//     .trim()
-//     .toLowerCase()
-//     .email('Invalid email format')
-//     .regex(unbAlunoEmailRegex, unbAlunoEmailMessage);
-// ===== END PRODUCTION =====
-
-// ===== DEMO PRESENTATION START — delete this block and uncomment PRODUCTION above =====
 const unbAlunoEmailSchema = () => z.string({
     required_error: 'Email is required'
 })
     .trim()
     .toLowerCase()
-    .email('Invalid email format');
-// ===== DEMO PRESENTATION END =====
+    .email('Invalid email format')
+    .regex(unbAlunoEmailRegex, unbAlunoEmailMessage);
 
 /**
  * Add business rule check for password if password change is required
@@ -69,24 +60,14 @@ const registerSchema = z.object({
     phone: z.string({
         required_error: 'Phone is required'
     })
-        .regex(phoneRegex, 'Phone must have 10 or 11 digits'),
+        .regex(mobilePhoneRegex, mobilePhoneMessage),
 
-    // ===== PRODUCTION: CPF with checksum validation =====
-    // cpf: z.string({
-    //     required_error: 'CPF is required'
-    // })
-    //     .trim()
-    //     .regex(cpfRegex, 'CPF must have exactly 11 digits')
-    //     .refine(isValidCPF, 'Invalid CPF'),
-    // ===== END PRODUCTION =====
-
-    // ===== DEMO PRESENTATION START — delete this block and uncomment PRODUCTION above =====
     cpf: z.string({
         required_error: 'CPF is required'
     })
         .trim()
-        .regex(cpfRegex, 'CPF must have exactly 11 digits'),
-    // ===== DEMO PRESENTATION END =====
+        .regex(cpfRegex, 'CPF must have exactly 11 digits')
+        .refine(isValidCPF, 'Invalid CPF'),
 });
 
 const forgotPasswordSchema = z.object({
