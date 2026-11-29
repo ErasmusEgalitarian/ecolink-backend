@@ -2,7 +2,9 @@ const { z } = require('zod');
 const { isValidCPF } = require('../utils/cpfValidator');
 
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#._-]).+$/;
-const phoneRegex = /^\d{10}$|^\d{11}$/;
+// Celular brasileiro: DDD (2 dígitos) + 9 + 8 dígitos
+const mobilePhoneRegex = /^\d{2}9\d{8}$/;
+const mobilePhoneMessage = 'Phone must be a mobile number with 11 digits (DDD + 9 + 8 digits)';
 const cpfRegex = /^\d{11}$/;
 const unbAlunoEmailRegex = /^[a-z0-9._%+-]+@aluno\.unb\.br$/;
 const unbAlunoEmailMessage = 'Email must be from @aluno.unb.br domain';
@@ -58,7 +60,7 @@ const registerSchema = z.object({
     phone: z.string({
         required_error: 'Phone is required'
     })
-        .regex(phoneRegex, 'Phone must have 10 or 11 digits'),
+        .regex(mobilePhoneRegex, mobilePhoneMessage),
 
     // ===== PRODUCTION: CPF with checksum validation =====
     // cpf: z.string({
