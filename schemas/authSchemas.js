@@ -62,22 +62,12 @@ const registerSchema = z.object({
     })
         .regex(mobilePhoneRegex, mobilePhoneMessage),
 
-    // ===== PRODUCTION: CPF with checksum validation =====
-    // cpf: z.string({
-    //     required_error: 'CPF is required'
-    // })
-    //     .trim()
-    //     .regex(cpfRegex, 'CPF must have exactly 11 digits')
-    //     .refine(isValidCPF, 'Invalid CPF'),
-    // ===== END PRODUCTION =====
-
-    // ===== DEMO PRESENTATION START — delete this block and uncomment PRODUCTION above =====
     cpf: z.string({
         required_error: 'CPF is required'
     })
         .trim()
-        .regex(cpfRegex, 'CPF must have exactly 11 digits'),
-    // ===== DEMO PRESENTATION END =====
+        .regex(cpfRegex, 'CPF must have exactly 11 digits')
+        .refine(isValidCPF, 'Invalid CPF'),
 });
 
 const forgotPasswordSchema = z.object({

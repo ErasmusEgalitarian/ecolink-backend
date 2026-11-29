@@ -22,23 +22,13 @@ const UserSchema = new mongoose.Schema({
     cpf: {
         type: String,
         required: true,
-        // ===== PRODUCTION: CPF checksum validation =====
-        // validate: {
-        //     validator: function (v) {
-        //         return isValidCPF(v);
-        //     },
-        //     message: 'Invalid CPF format',
-        // },
-        // ===== END PRODUCTION =====
-
-        // ===== DEMO PRESENTATION START — delete this block and uncomment PRODUCTION above =====
+        unique: true,
         validate: {
             validator: function (v) {
-                return /^\d{11}$/.test(String(v || '').trim());
+                return isValidCPF(v);
             },
-            message: 'CPF must have exactly 11 digits',
+            message: 'Invalid CPF format',
         },
-        // ===== DEMO PRESENTATION END =====
     },
     roleId: {
         type: mongoose.Schema.Types.ObjectId,
